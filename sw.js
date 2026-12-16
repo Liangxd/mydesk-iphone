@@ -1,6 +1,6 @@
 // Only immutable application resources are cached. No pairing or signalling data.
 const prefix='mydesk-iphone:'+self.registration.scope+':'
-const cacheName=prefix+'5e8a1bab05ecb8f4c9ed'
+const cacheName=prefix+'d8447ffc2e81f60c2a68'
 const assets=['./','./index.html','./manifest.webmanifest','./icon.png','./icon-192.png','./icon-512.png'].map(x=>new URL(x,self.registration.scope).href)
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(assets))))
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==cacheName).map(k=>caches.delete(k))))))
