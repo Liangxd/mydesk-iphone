@@ -1,8 +1,8 @@
 <!doctype html>
 <html data-phone lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MyDesk 0.6.0 · 远程桌面</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; connect-src 'self' wss:; worker-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-kCd0v2ibMeqB2CUsdyxGpEoCF4UddsEPL0U2q1zi1GA='; base-uri 'none'; form-action 'none'">
+<title>MyDesk 0.8.0 · 远程桌面</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; connect-src 'self' wss:; worker-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-JFtJFaSlTHoENal3ckICYcN3O1fxNatco1YOO/JJ8+8='; base-uri 'none'; form-action 'none'">
 <style>:root {font:14px -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:#20283c;background:#f2f4f9}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -125,7 +125,7 @@ label{color:inherit;font-size:inherit;margin:0;white-space:normal;gap:8px}
 #settings small{display:block;color:var(--muted);margin-top:16px}
 #settings input[type=checkbox],#remember{width:18px;height:18px}
 body:not(.live)>footer,body:not(.live) #tools,.live .brand,.live #openSettings{display:none}
-body:not(.live):after{content:"MyDesk 0.6.0";font-size:13px;color:#425a60;padding:8px 3vw 2.7vh}
+body:not(.live):after{content:"MyDesk 0.8.0";font-size:13px;color:#425a60;padding:8px 3vw 2.7vh}
 @media(max-width:840px){
  #lobby{width:min(480px,98vw);grid-template-columns:1fr;gap:10px;padding:12px 20px}
  #hero{max-height:25dvh;object-fit:contain}
@@ -163,7 +163,19 @@ footer{border:0;display:flex;flex-wrap:wrap;min-height:28px;height:auto;width:10
 #tools.compact>:not(#handle),#mobileTray.compact>:not(#handle){display:none!important}
 #tools.compact #handle,#mobileTray.compact #handle{inset:0;transform:none;width:100%;height:100%}
 @media(max-width:740px){#tools button,#tools label,#tools select{font-size:13px;padding:4px}#extraTools{max-width:88vw}}
+#diagnostics{color:#142d38;background:#f8fbfc;width:min(480px,94vw);max-height:90dvh;overflow:auto;padding:20px;border:0;border-radius:18px}
+#diagnostics::backdrop{background:#081b2a77}
+#diagnosticReport{padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.52 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;background:#e6f2f2;border-radius:12px}
+#diagnostics p{font-size:13px;line-height:1.6;color:#47636b;margin:12px 0}
+#copyDiagnostics{width:100%;background:var(--teal);color:white;border:0}
+#extras #showDiagnostics{font-size:14px;background:none;color:#68e3d2;border:none;padding:4px}
 
+#videoActions:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+#videoActions label{gap:10px;font-size:15px}
+#videoActions select,#refreshVideo{background:#e1f0ef;color:#076b66;border:0;border-radius:10px;min-height:40px;font-size:15px;padding:6px 10px}
+@media(max-height:900px){#preferences{margin-top:18px}#preferences label{height:54px}}
+
+.ico.activity{--icon:url("data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCiAgY2xhc3M9Imljb24gaWNvbi10YWJsZXIgaWNvbnMtdGFibGVyLW91dGxpbmUgaWNvbi10YWJsZXItYWN0aXZpdHkiCj4KICA8cGF0aCBzdHJva2U9Im5vbmUiIGQ9Ik0wIDBoMjR2MjRIMHoiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNMyAxMmg0bDMgOGw0IC0xNmwzIDhoNCIgLz4KPC9zdmc+")}
 .ico.settings{--icon:url("data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCiAgY2xhc3M9Imljb24gaWNvbi10YWJsZXIgaWNvbnMtdGFibGVyLW91dGxpbmUgaWNvbi10YWJsZXItc2V0dGluZ3MiCj4KICA8cGF0aCBzdHJva2U9Im5vbmUiIGQ9Ik0wIDBoMjR2MjRIMHoiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNMTAuMzI1IDQuMzE3Yy40MjYgLTEuNzU2IDIuOTI0IC0xLjc1NiAzLjM1IDBhMS43MjQgMS43MjQgMCAwIDAgMi41NzMgMS4wNjZjMS41NDMgLS45NCAzLjMxIC44MjYgMi4zNyAyLjM3YTEuNzI0IDEuNzI0IDAgMCAwIDEuMDY1IDIuNTcyYzEuNzU2IC40MjYgMS43NTYgMi45MjQgMCAzLjM1YTEuNzI0IDEuNzI0IDAgMCAwIC0xLjA2NiAyLjU3M2MuOTQgMS41NDMgLS44MjYgMy4zMSAtMi4zNyAyLjM3YTEuNzI0IDEuNzI0IDAgMCAwIC0yLjU3MiAxLjA2NWMtLjQyNiAxLjc1NiAtMi45MjQgMS43NTYgLTMuMzUgMGExLjcyNCAxLjcyNCAwIDAgMCAtMi41NzMgLTEuMDY2Yy0xLjU0MyAuOTQgLTMuMzEgLS44MjYgLTIuMzcgLTIuMzdhMS43MjQgMS43MjQgMCAwIDAgLTEuMDY1IC0yLjU3MmMtMS43NTYgLS40MjYgLTEuNzU2IC0yLjkyNCAwIC0zLjM1YTEuNzI0IDEuNzI0IDAgMCAwIDEuMDY2IC0yLjU3M2MtLjk0IC0xLjU0MyAuODI2IC0zLjMxIDIuMzcgLTIuMzdjMSAuNjA4IDIuMjk2IC4wNyAyLjU3MiAtMS4wNjV6IiAvPgogIDxwYXRoIGQ9Ik05IDEyYTMgMyAwIDEgMCA2IDBhMyAzIDAgMCAwIC02IDAiIC8+Cjwvc3ZnPg==")}
 .ico.lock{--icon:url("data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCiAgY2xhc3M9Imljb24gaWNvbi10YWJsZXIgaWNvbnMtdGFibGVyLW91dGxpbmUgaWNvbi10YWJsZXItbG9jayIKPgogIDxwYXRoIHN0cm9rZT0ibm9uZSIgZD0iTTAgMGgyNHYyNEgweiIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik01IDEzYTIgMiAwIDAgMSAyIC0yaDEwYTIgMiAwIDAgMSAyIDJ2NmEyIDIgMCAwIDEgLTIgMmgtMTBhMiAyIDAgMCAxIC0yIC0ydi02eiIgLz4KICA8cGF0aCBkPSJNMTEgMTZhMSAxIDAgMSAwIDIgMGExIDEgMCAwIDAgLTIgMCIgLz4KICA8cGF0aCBkPSJNOCAxMXYtNGE0IDQgMCAxIDEgOCAwdjQiIC8+Cjwvc3ZnPg==")}
 .ico.eye{--icon:url("data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCiAgY2xhc3M9Imljb24gaWNvbi10YWJsZXIgaWNvbnMtdGFibGVyLW91dGxpbmUgaWNvbi10YWJsZXItZXllIgo+CiAgPHBhdGggc3Ryb2tlPSJub25lIiBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTEwIDEyYTIgMiAwIDEgMCA0IDBhMiAyIDAgMCAwIC00IDAiIC8+CiAgPHBhdGggZD0iTTIxIDEyYy0yLjQgNCAtNS40IDYgLTkgNmMtMy42IDAgLTYuNiAtMiAtOSAtNmMyLjQgLTQgNS40IC02IDkgLTZjMy42IDAgNi42IDIgOSA2IiAvPgo8L3N2Zz4=")}
@@ -376,6 +388,7 @@ body.live:has(#keySheet[open]) #mobileTray{visibility:hidden}
     <div id="secure"><i class="ico shield-check"></i>端到端加密</div>
     <div id="preferences">
       <label><i class="ico device-desktop"></i>画面质量<select id="homeQuality" aria-label="画面质量"></select></label>
+      <label><i class="ico activity"></i>视频帧率<select id="homeRate" aria-label="视频帧率"><option value="auto">自动</option><option value="60">60 fps</option><option value="30">30 fps</option></select></label>
       <label class="pcOnly"><i class="ico command"></i>Ctrl 映射为 ⌘<input id="homeSwap" role="switch" type="checkbox" checked></label>
       <label class="phoneOnly"><i class="ico pointer"></i>操作模式<select id="homeMode" aria-label="操作模式"><option value="touch">触屏</option><option value="pointer">指针</option></select></label>
     </div>
@@ -386,9 +399,19 @@ body.live:has(#keySheet[open]) #mobileTray{visibility:hidden}
   <label>设备名称<input id="deviceName" maxlength="36" placeholder="MacBook Air"></label>
   <label id="compatRow" hidden><input id="compat" type="checkbox">使用 JPEG 兼容模式</label>
   <p id="connectionInfo"></p>
+  <button id="lastDiagnostics" hidden>最近连接诊断</button>
   <button id="changePass" hidden>更换 MQTT 密码</button>
   <button id="forget" hidden>删除本地绑定</button>
-  <small>MyDesk 0.6.0</small>
+  <small>MyDesk 0.8.0</small>
+</dialog>
+
+<button id="showDiagnostics" hidden>连接诊断</button>
+<dialog id="diagnostics" aria-labelledby="diagnosticTitle">
+  <div class="clipHead"><strong id="diagnosticTitle">连接诊断</strong><button id="hideDiagnostics">关闭</button></div>
+  <div id="videoActions" hidden><label>视频帧率<select id="liveRate" aria-label="调整视频帧率"></select></label><button id="refreshVideo">刷新画面</button></div>
+  <pre id="diagnosticReport"></pre>
+  <p>静止时帧率会降低。输入回执不含应用处理和画面刷新时间。</p>
+  <button id="copyDiagnostics">复制诊断</button>
 </dialog>
 
   <div id="stage" hidden>
@@ -523,7 +546,10 @@ const md = (() => {
       const line=candidate.candidate
       if(!/^candidate:[^\r\n]+$/.test(line))return
       if(native&&candidate.sdpMLineIndex===0)lines.add('a='+line)
-      if(!grace&&/ typ srflx\b/.test(line))grace=setTimeout(done,600)
+      if(!grace&&/ typ srflx\b/.test(line))grace=setTimeout(()=>{
+        // Some engines expose candidates before adding them to the local SDP.
+        if(native?Array.from(lines).some(x=>x.includes(' typ srflx')):pc.localDescription?.sdp.includes(' typ srflx'))done()
+      },180)
     }
     pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')done()}
     try{
@@ -645,48 +671,113 @@ function videoMetrics(previous,report){
   const lost=Math.max(0,r.packetsLost-(previous?.packetsLost||0))
   const received=Math.max(0,r.packetsReceived-(previous?.packetsReceived||0))
   const loss=lost/Math.max(1,lost+received)
-  const fps=elapsed?Math.max(0,Math.round(1000*(r.framesDecoded-previous.framesDecoded)/elapsed)):0
+  const fps=elapsed&&Number.isFinite(r.framesDecoded)&&Number.isFinite(previous.framesDecoded)?Math.max(0,Math.round(1000*(r.framesDecoded-previous.framesDecoded)/elapsed)):null
   const mbps=elapsed?Math.max(0,(r.bytesReceived-previous.bytesReceived)*0.008/elapsed):0
-  const text=['H.264',elapsed?fps+' fps':'',elapsed?mbps.toFixed(2)+' Mbps':'',
+  const avgMs=(field,count)=>{
+    if(!previous)return null
+    const n=r[count]-previous[count],delta=r[field]-previous[field]
+    return n>0&&Number.isFinite(delta)&&delta>=0?Math.round(1000*delta/n):null
+  }
+  const buffer=avgMs('jitterBufferDelay','jitterBufferEmittedCount')
+  const decode=avgMs('totalDecodeTime','framesDecoded')
+  const text=['H.264',fps!=null?'解码 '+fps+' fps':'',elapsed?mbps.toFixed(2)+' Mbps':'',
     Number.isFinite(rtt)?'往返 '+Math.round(rtt*1000)+' ms':'','丢包 '+(100*loss).toFixed(1)+'%'].filter(Boolean).join(' · ')
-  return {text,loss,rtt,row:r,received}
+  return {text,loss,rtt,row:r,received,fps,buffer,decode}
 }
-function videoMonitor(pc,dc,onStats,onFailure){
-  let last,good=0,level=1,busy=false,closed=false,progress=performance.now()
-  const levels=['smooth','balanced','sharp']
-  // A hidden tab can stop decoding while its data channel is still healthy.
+// Reduce frame rate before sacrificing text resolution. Sustained clean samples
+// are needed to raise either limit. Static screens must not look like congestion.
+function deskAdapt(){
+  let level=1,rate=60,good=0,pressure=0
+  return ({loss,rtt,received,buffer,decode})=>{
+    const severe=loss>.045||rtt>.30||buffer>180||decode>32
+    const slow=loss>.018||rtt>.19||buffer>105||decode>19
+    const clean=loss<.01&&(rtt==null||rtt<.14)&&buffer<70&&decode<14
+    if(received>0){
+      pressure=slow?pressure+1:0
+      good=clean?good+1:0
+      if(severe||pressure>=2){
+        if(rate===30||severe)level=Math.max(0,level-1)
+        rate=30;pressure=0;good=0
+      }else if(good>=6){
+        if(level===0)level=1
+        else if(rate===30)rate=60
+        else level=2
+        good=0
+      }
+    }
+    return {mode:['smooth','balanced','sharp'][level],rate}
+  }
+}
+function videoMonitor(pc,dc,onStats,onFailure,video,onRepair=()=>{}){
+  let last,busy=false,closed=false,progress=performance.now(),sample=-Infinity
+  let presented=0,composed,composedLast,composedAt,frameToken,requested=-Infinity,streak=0,moving=false,failed=false
+  const adapt=deskAdapt()
+  function frame(_time,metadata){
+    if(Number.isFinite(metadata?.presentedFrames))composed=metadata.presentedFrames
+    if(closed)return
+    const now=performance.now()
+    streak=now-progress<200?streak+1:0
+    moving=streak>=4
+    progress=now
+    frameToken=video.requestVideoFrameCallback(frame)
+  }
+  if(video?.requestVideoFrameCallback)frameToken=video.requestVideoFrameCallback(frame)
+  function refresh(reason='manual'){
+    if(closed||document.hidden||dc.readyState!=='open'||performance.now()-requested<1000)return false
+    try{dc.send('keyframe')}catch{return false}
+    requested=performance.now()
+    onRepair(reason)
+    return true
+  }
   const visible=()=>{
     if(document.hidden||closed)return
-    progress=performance.now()
-    if(dc.readyState==='open')dc.send('keyframe')
+    progress=performance.now();streak=0;moving=false;last=undefined;composedLast=undefined
+    refresh('visible')
   }
   document.addEventListener('visibilitychange',visible)
   const check=async()=>{
-    if(busy||closed||dc.readyState!=='open')return
-    busy=true
+    if(closed||failed||document.hidden||dc.readyState!=='open')return
+    const now=performance.now()
     try{
-      const metrics=videoMetrics(last,await pc.getStats())
-      if(closed||document.hidden)return
-      if(metrics){
-        const {row,loss,rtt,received}=metrics
-        if(row.framesDecoded>(last?.framesDecoded||0))progress=performance.now()
-        if(last&&received>0){
-          if(loss>0.035||rtt>0.30){level=Math.max(0,level-1);good=0}
-          else if(loss<0.01 && (rtt==null||rtt<0.14)){
-            if(++good>=5){level=Math.min(2,level+1);good=0}
-          }else good=0
+      const n=video?.getVideoPlaybackQuality?.()?.totalVideoFrames
+      if(n>presented){presented=n;progress=now}
+    }catch{}
+    // Keep the watchdog independent from expensive or stalled stats queries.
+    if(!busy&&now-sample>=1450){
+      busy=true;sample=now
+      try{
+        const report=await pc.getStats()
+        if(closed||document.hidden||dc.readyState!=='open')return
+        const metrics=videoMetrics(last,report)
+        if(metrics){
+          const {row}=metrics
+          // Frames submitted to the compositor can differ from decoded frames
+          // and from the number of callbacks JavaScript had time to observe.
+          if(composed!=null&&composedLast!=null&&composed>=composedLast&&now>composedAt){
+            metrics.presentedFPS=Math.round(1000*(composed-composedLast)/(now-composedAt))
+          }
+          composedLast=composed;composedAt=now
+          if(row.framesDecoded>(last?.framesDecoded||0)&&!video?.requestVideoFrameCallback)progress=performance.now()
+          const plan=adapt(last?metrics:{received:0})
+          last=row
+          onStats(metrics.text,plan.mode,metrics.rtt,plan.rate,metrics)
         }
-        last=row
-        onStats(metrics.text,levels[level],metrics.rtt)
-      }
-      const age=performance.now()-progress
-      if(age>14000)onFailure()
-      else if(age>2500&&dc.readyState==='open')dc.send('keyframe')
-    }catch{/* The connection may close while reading statistics. */}
-    finally{busy=false}
+      }catch{/* Unsupported stats must not terminate a healthy stream. */}
+      finally{busy=false}
+    }
+    if(closed||failed||document.hidden)return
+    const age=performance.now()-progress
+    if(age>14000){failed=true;onFailure()}
+    else if(age>(moving?1150:2350)&&performance.now()-requested>=2000)refresh('stall')
   }
-  const timer=setInterval(check,1500)
-  return ()=>{closed=true;clearInterval(timer);document.removeEventListener('visibilitychange',visible)}
+  const timer=setInterval(check,300)
+  function stop(){
+    closed=true;clearInterval(timer)
+    if(frameToken!=null)video.cancelVideoFrameCallback?.(frameToken)
+    document.removeEventListener('visibilitychange',visible)
+  }
+  stop.refresh=refresh
+  return stop
 }
 
 ;
@@ -759,6 +850,139 @@ function deskClipboard(dc){
 }
 
 ;
+// Only replaceable motion uses the lossy lane. Every button boundary starts a
+// new epoch on the reliable channel, so a late move cannot extend a drag.
+const mdMotion=(()=>{
+  const label='mydesk-motion-v1'
+  const boundary=type=>type==='down'||type==='up'||type==='release'
+  function sender(dc,lane,active){
+    let epoch=0,number=0,pending,timer
+    function clear(){
+      clearTimeout(timer);pending=null
+    }
+    function finish(){
+      if(pending&&active()&&dc.readyState==='open')dc.send(pending)
+      clear()
+    }
+    return {
+      close:clear,
+      send(event){
+        if(boundary(event.type)){
+          if(event.type==='up')finish()
+          else clear()
+          event.epoch=++epoch
+        }else if(event.type==='move'){
+          event.epoch=epoch;event.motion=++number
+          const packet=JSON.stringify(event)
+          clear()
+          if(lane.readyState==='open'){
+            // A final reliable sample also covers loss of the last motion packet.
+            pending=packet
+            timer=setTimeout(finish,65)
+            if(lane.bufferedAmount<1024){
+              try{lane.send(packet)}catch{finish()}
+            }
+            return
+          }
+        }else if(event.type==='wheel')finish()
+        dc.send(JSON.stringify(event))
+      }
+    }
+  }
+  function receiver(){
+    let epoch=0,number=0
+    return (msg,lossy)=>{
+      if(lossy&&msg.type!=='move')return false
+      if(boundary(msg.type)&&Number.isSafeInteger(msg.epoch))epoch=msg.epoch
+      if(msg.type!=='move')return true
+      if(!lossy&&msg.motion===undefined)return true
+      if(msg.epoch!==epoch||!Number.isSafeInteger(msg.motion)||msg.motion<=number)return false
+      number=msg.motion
+      return true
+    }
+  }
+  return {label,sender,receiver}
+})()
+if(typeof window==='undefined')globalThis.myDeskMotion=mdMotion
+
+;
+// Prepare only local ICE/SDP while signalling connects. Never publish an offer
+// until the authenticated Mac challenge selects a supported media format.
+function prepareDesk(stun,wantVideo){
+  const pc=new RTCPeerConnection(md.config(stun))
+  try{
+    const video=wantVideo&&receiveH264(pc)
+    const dc=pc.createDataChannel('mydesk-v2')
+    const ready=pc.createOffer().then(desc=>md.describe(pc,desc)).catch(()=>null)
+    return {pc,dc,video,ready}
+  }catch(error){pc.close();throw error}
+}
+
+function deskRetryDelay(index,recovering,busy){
+  // Preserve a window long enough for legacy peers to retire stale sessions.
+  return (busy?[2000,4000,8000,16000,16000,16000]:
+    recovering?[250,1000,2500,6000,12000,24000]:[1000,2000,4000,8000,16000,24000])[index]
+}
+
+function deskReceiptSummary(values){
+  if(!values?.length)return ''
+  const sorted=[...values].sort((a,b)=>a-b)
+  const mid=sorted.length>>1
+  const median=(sorted[mid]+sorted[(sorted.length-1)>>1])/2
+  return '近 '+sorted.length+' 次回执　中位 '+median+' ms · P95 '+sorted[Math.ceil(sorted.length*.95)-1]+' ms'
+}
+
+// No raw MQTT errors, network addresses, key material or typed text enter this report.
+function deskReport(a,summary){
+  const elapsed=(start,end)=>Number.isFinite(start)&&Number.isFinite(end)?Math.round(end-start)+' ms':'等待中'
+  return [
+    '信令就绪　'+elapsed(a.dialed,a.ready),
+    'Mac 应答　'+elapsed(a.ready,a.responded),
+    '直连协商　'+elapsed(a.responded,a.connected),
+    '等待画面　'+elapsed(a.connected,a.painted),
+    '首次出画　'+elapsed(summary.started,summary.first),
+    '最近恢复　'+(summary.recovered==null?'暂无':Math.round(summary.recovered)+' ms'),
+    '重试次数　'+summary.retries,
+    '鼠标通道　'+(!a.bound?'等待中':!a.control?'只读':a.lane?.readyState==='open'?'独立移动通道':'可靠通道'),
+    a.video&&a.bound&&'目标帧率　'+(a.rate?a.rate+' fps'+(a.autoRate?' · 自动':''):'旧版 Mac · 最高 30 fps'),
+    a.video&&a.metrics?.presented!=null&&'浏览器呈现　'+a.metrics.presented+' fps',
+    a.timing||'暂无画面统计',
+    a.video&&[a.metrics?.buffer!=null?'接收缓冲 '+a.metrics.buffer+' ms':'',a.metrics?.decode!=null?'解码 '+a.metrics.decode+' ms':''].filter(Boolean).join(' · '),
+    a.video&&'卡顿刷新　'+(summary.stalls||0)+' 次',
+    a.feedback,deskReceiptSummary(a.durations),
+    summary.reason&&'最近异常　'+summary.reason
+  ].filter(Boolean).join('\n')
+}
+
+function deskDiagnostics(){
+  const dialog=$('diagnostics'), report=$('diagnosticReport')
+  const open=()=>{if(!dialog.open)dialog.showModal()}
+  $('showDiagnostics').onclick=$('lastDiagnostics').onclick=open
+  $('hideDiagnostics').onclick=()=>dialog.close()
+  $('copyDiagnostics').onclick=async()=>{
+    try{await navigator.clipboard.writeText(report.textContent);$('copyDiagnostics').textContent='已复制'}
+    catch{const range=document.createRange();range.selectNodeContents(report)
+      const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range)
+      $('copyDiagnostics').textContent='请手动复制'}
+  }
+  dialog.onclose=()=>{$('copyDiagnostics').textContent='复制诊断'}
+  let summary
+  return {
+    start(started){summary={started,retries:0};$('lastDiagnostics').hidden=false},
+    retry(){summary.retries++},
+    repair(){summary.stalls=(summary.stalls||0)+1},
+    paint(a,lost){
+      summary.first??=a.painted
+      if(lost!=null)summary.recovered=a.painted-lost
+    },
+    update(a,reason){
+      if(reason)summary.reason=reason
+      report.textContent=deskReport(a,summary)
+    }
+  }
+}
+
+;
 // In JPEG compatibility mode a partial frame is also proof of life.
 function watchDesk(dc,now,timeout){
   let last=now(),progress=last,reply=last,first=true
@@ -811,8 +1035,7 @@ function deskV2(){
       tx.onabort=()=>reject(tx.error)
     })
   }
-  // Old hosts can take up to 41 s to retire an unresponsive peer.
-  const delays=[2,4,8,16,16]
+  const diagnostics=deskDiagnostics()
   let record,session,attempt,tries=0,retryTimer
   function viewMode(){
     const step=!record?'new':!record.config?'bind':'connect'
@@ -860,43 +1083,72 @@ function deskV2(){
     if(a){
       clearTimeout(a.timer);clearInterval(a.watchdog);clearTimeout(a.joinTimer);clearTimeout(a.interrupted)
       a.endStats?.()
+      $('videoActions').hidden=true
+      $('refreshVideo').onclick=$('liveRate').onchange=null
+      a.motion?.close()
+      $('latency').textContent=''
+      if(a.prepared?.pc!==a.pc)a.prepared?.pc.close()
       a.clip?.close()
       try{if(a.dc?.readyState==='open')a.dc.send(retry&&a.reconnect?'bye:retry':'bye')}catch{}
       a.pc?.close();a.ws?.close()
     }
   }
   function stop(message=''){
+    if(attempt)diagnostics.update(attempt,message)
     session=null;clearTimeout(retryTimer)
     closeAttempt(false);reset(message);viewMode()
   }
   function disconnect(a,message,retry=true){
     if(attempt!==a)return
-    if(!session||!retry||tries>=delays.length)return stop(message)
-    if(live)session.lost=performance.now()
-    if(a.video&&!live&&!a.busy&&!session.jpeg){
-      session.jpeg=true
-      message+=' 正在切换到 JPEG 兼容模式。'
+    if(live){
+      const now=performance.now()
+      session.lost??=a.interruptedAt??now
+      // Repeated short-lived sessions must not create an endless fast retry loop.
+      session.flaps=now-a.painted<15000?(session.flaps||0)+1:0
+      tries=Math.max(0,session.flaps-3)
     }
+    const delay=deskRetryDelay(tries,session.lost!=null,a.busy)
+    if(!retry||delay==null)return stop(message)
+    diagnostics.update(a,message)
     closeAttempt(true)
-    reset(message)
-    const delay=delays[tries++]
-    viewMode();status.textContent=delay+' 秒后重连 · '+tries+'/'+delays.length
-    retryTimer=setTimeout(dial,delay*1000)
+    reset(message);viewMode()
+    if(offline())return waitOnline()
+    tries++
+    status.textContent=(delay<1000?'正在恢复连接':delay/1000+' 秒后重连')+' · '+tries+'/6'
+    retryTimer=setTimeout(dial,delay)
+  }
+  function offline(){
+    // A LAN-only session can work even if the OS reports no Internet.
+    return navigator.onLine===false&&mdBroker.validEndpoint(record.config.endpoint)
+  }
+  function waitOnline(){
+    session.waiting=true
+    status.textContent='网络离线，等待恢复'
+    clearTimeout(retryTimer)
+    retryTimer=setTimeout(()=>stop('网络离线超过两分钟，请重新连接。'),120000)
   }
   async function dial(){
     const local=session
-    if(!local)return
-    const a=attempt={dialed:performance.now(),seq:0,receipts:new Map()}
+    if(!local||attempt)return
+    clearTimeout(retryTimer)
+    if(offline())return waitOnline()
+    local.waiting=false
+    if(local.attempts++)diagnostics.retry()
+    const a=attempt={dialed:performance.now(),seq:0,receipts:new Map(),nonces:new Set()}
     status.textContent='正在连接'
     const {endpoint,stun}=record.config
     const fail=()=>disconnect(a,a.bound?'WebRTC 数据通道已关闭。':a.answered?'Mac 已应答，但 WebRTC 直连未建立。':
-      a.pc?'没有收到 Mac 的直连应答。':a.nonce?'未收到 Mac 的配对响应，请检查 Mac 是否在线。':'未能连接信令服务。')
+      a.pc?'没有收到 Mac 的直连应答。':a.nonces.size?'未收到 Mac 的配对响应，请检查 Mac 是否在线。':'未能连接信令服务。')
     const deadline=ms=>{clearTimeout(a.timer);a.timer=setTimeout(fail,ms)}
     try{
+      diagnostics.update(a)
       deadline(18000)
+      try{a.prepared=prepareDesk(stun,!local.jpeg)}
+      catch{a.prepared=prepareDesk(stun,false)}
       let ws
       const message=async({data})=>{
-        if(data==='ready'||attempt!==a)return
+        if(attempt!==a)return
+        if(data==='ready'){a.ready=performance.now();return}
         try{
           let msg
           try{msg=await md.open(local.key,'mac',data)}
@@ -907,19 +1159,31 @@ function deskV2(){
           }
           if(attempt!==a||a.bound)return
           if(msg.type==='challenge'&&!a.pc){
-            if(a.nonce&&msg.nonce!==a.nonce)return
+            if(mdBroker.validEndpoint(endpoint)&&!a.nonces.has(msg.nonce))return
             clearTimeout(a.joinTimer)
             a.responded=performance.now()
             deadline(20000)
             a.reconnect=msg.reconnect===true
             status.textContent='正在协商直连'
             a.challenge=msg.value
-            const pc=a.pc=new RTCPeerConnection(md.config(stun))
-            if(msg.video==='h264'&&!local.jpeg){
-              a.video=true
-              try{a.video=receiveH264(pc)}catch{return disconnect(a,'浏览器无法创建 H.264 视频轨道。')}
+            if(a.prepared.video&&msg.video!=='h264'){
+              a.prepared.pc.close()
+              a.prepared=prepareDesk(stun,false)
             }
-            const dc=a.dc=pc.createDataChannel('mydesk-v2')
+            const {pc,dc,video}=a.prepared
+            Object.assign(a,{pc,dc,video})
+            const rate=$('liveRate')
+            a.dispatch=msg.dispatch===true
+            a.autoRate=rate.value==='auto'
+            if(a.video&&msg.fps===60)a.rate=rate.value==='30'?30:60
+            a.recommended=60
+            const applyRate=()=>{
+              if(attempt!==a||!a.rate||dc.readyState!=='open')return
+              a.autoRate=rate.value==='auto'
+              const next=a.autoRate?a.recommended:Number(rate.value)
+              if(next!==a.rate){dc.send('fps:'+next);a.rate=next}
+              diagnostics.update(a)
+            }
             const quality=$('quality'),transfer=$('transfer'),adapt=deskQuality()
             const monitor=watchDesk(dc,()=>performance.now(),reason=>disconnect(a,reason))
             const setQuality=mode=>{
@@ -932,17 +1196,21 @@ function deskV2(){
               transfer.hidden=false
               if(!a.first){
                 const now=performance.now()
+                a.painted=now
+                diagnostics.paint(a,local.lost)
                 a.first=(local.lost?'恢复 ':'首帧 ')+((now-(local.lost||a.dialed))/1000).toFixed(1)+' s'
                 const elapsed=(start,end)=>Math.round(end-start)+' ms'
                 a.stages=['本次尝试','等待 Mac '+elapsed(a.dialed,a.responded),
                   '协商直连 '+elapsed(a.responded,a.connected),'等待画面 '+elapsed(a.connected,now)].join(' · ')
                 local.lost=null
               }
+              diagnostics.update(a)
               transfer.textContent=[a.first,a.feedback,a.timing].filter(Boolean).join(' · ')
-              transfer.title=a.stages+'。操作回执只计到 Mac 通信进程返回确认，不含画面刷新。'
+              transfer.title=a.stages+'。回执不含应用处理和画面刷新。'
             }
             const videoFailure=()=>{
               if(attempt!==a)return
+              if(offline()||['disconnected','failed'].includes(pc.connectionState))return fail()
               local.jpeg=true
               disconnect(a,'H.264 视频未能持续解码，将使用兼容模式。')
             }
@@ -951,13 +1219,13 @@ function deskV2(){
               view.classList.add('streaming')
               screenVideo.hidden=false
               monitor.received('frame')
-              showDesktop();fit();tries=0
+              showDesktop();fit()
               a.timing='H.264'
               describeTransfer()
             }
             if(a.video)pc.ontrack=({track,receiver})=>{
               if(attempt!==a||track.kind!=='video')return
-              try{if(receiver&&'jitterBufferTarget' in receiver)receiver.jitterBufferTarget=30}catch{}
+              try{if(receiver&&'jitterBufferTarget' in receiver)receiver.jitterBufferTarget=15}catch{}
               screenVideo.onloadeddata=()=>{a.decoded=true;play()}
               screenVideo.onresize=()=>{if(attempt===a&&live)fit()}
               screenVideo.onerror=videoFailure
@@ -976,10 +1244,12 @@ function deskV2(){
               if(pc.connectionState==='failed')return disconnect(a,'WebRTC 直连失败或已中断。')
               if(pc.connectionState==='disconnected'){
                 if(live)status.textContent='网络中断，等待恢复'
-                a.interrupted??=setTimeout(()=>disconnect(a,'WebRTC 直连中断超过 10 秒。'),10000)
+                a.interruptedAt??=performance.now()
+                a.interrupted??=setTimeout(()=>disconnect(a,'WebRTC 直连未能自行恢复。'),live&&a.reconnect?2500:10000)
               }else{
                 if(live&&pc.connectionState==='connected')status.textContent='已连接'
-                clearTimeout(a.interrupted);a.interrupted=null
+                if(a.interrupted&&pc.connectionState==='connected'&&a.video&&dc.readyState==='open')dc.send('keyframe')
+                clearTimeout(a.interrupted);a.interrupted=null;a.interruptedAt=null
               }
             }
             dc.onmessage=async ({data})=>{
@@ -1001,7 +1271,14 @@ function deskV2(){
                     record=next
                     store('put',next,'device').catch(()=>{if(record===next)delete record.saved})
                   }
-                  control=m.control===true
+                  control=a.control=m.control===true
+                  if(control&&msg.motion===true){
+                    try{
+                      a.lane=pc.createDataChannel(mdMotion.label,{ordered:false,maxRetransmits:0})
+                      a.motion=mdMotion.sender(dc,a.lane,()=>attempt===a)
+                      a.lane.onopen=a.lane.onclose=()=>{if(attempt===a)diagnostics.update(a)}
+                    }catch{/* Older browsers keep reliable pointer delivery. */}
+                  }
                   if(control&&m.clipboard===true)a.clip=deskClipboard(dc)
                   socket={readyState:1,get bufferedAmount(){return dc.bufferedAmount},send(text){
                     if(dc.readyState!=='open'||attempt!==a)return
@@ -1014,23 +1291,39 @@ function deskV2(){
                       }
                       if(!a.feedback){a.feedback='操作已发出';describeTransfer()}
                     }
-                    dc.send(text)
+                    if(a.motion)a.motion.send(JSON.parse(text))
+                    else dc.send(text)
                   }}
                   $('mapping').hidden=!control
                   quality.hidden=!['sharp','balanced','smooth'].includes(m.quality)
                   quality.onchange=()=>setQuality(quality.value==='auto'?(a.video?'balanced':'smooth'):quality.value)
                   quality.onchange()
-                  if(control && m.feedback)dc.send('feedback')
+                  if(control && m.feedback)dc.send(a.dispatch?'feedback:dispatch':'feedback')
                   $('mode').textContent=control?'键鼠控制':'只读模式'
                   status.textContent='等待画面'
                   if(a.video){
                     dc.send('keyframe')
-                    a.endStats=videoMonitor(pc,dc,(text,mode,rtt)=>{
+                    $('videoActions').hidden=false
+                    rate.parentElement.hidden=!a.rate
+                    rate.onchange=applyRate
+                    $('refreshVideo').textContent='刷新画面'
+                    $('refreshVideo').onclick=()=>{
+                      if(a.endStats?.refresh())$('refreshVideo').textContent='已请求刷新'
+                    }
+                    a.endStats=videoMonitor(pc,dc,(text,mode,rtt,recommended,metrics)=>{
                       if(attempt!==a)return
                       $('latency').textContent=Number.isFinite(rtt)?Math.round(rtt*1000)+' ms':''
-                      a.timing=text;describeTransfer()
+                      a.recommended=recommended
+                      a.metrics={buffer:metrics.buffer,decode:metrics.decode,presented:metrics.presentedFPS}
+                      a.timing=text
+                      if(a.autoRate&&a.rate&&a.rate!==recommended)applyRate()
+                      describeTransfer()
                       if(quality.value==='auto')setQuality(mode)
-                    },videoFailure)
+                    },videoFailure,screenVideo,reason=>{
+                      if(attempt!==a)return
+                      if(reason==='stall')diagnostics.repair()
+                      diagnostics.update(a)
+                    })
                     play()
                   }
                 }else if(m.type==='fallback'&&a.bound&&a.video){
@@ -1040,7 +1333,15 @@ function deskV2(){
                 }else if(m.type==='received'&&a.bound&&control){
                   const start=a.receipts.get(m.seq)
                   a.receipts.delete(m.seq)
-                  a.feedback=start==null?'Mac 端已收到操作':'操作回执 '+Math.round(performance.now()-start)+' ms'
+                  if(start==null)return
+                  const ms=Math.round(performance.now()-start)
+                  if(a.dispatch&&m.posted!==true)a.feedback='Mac 未提交输入，请检查辅助功能授权'
+                  else{
+                    a.durations??=[]
+                    a.durations.push(ms)
+                    if(a.durations.length>100)a.durations.shift()
+                    a.feedback=(a.dispatch?'Mac 已提交输入 ':'通信回执 ')+ms+' ms'
+                  }
                   describeTransfer()
                 }else if(m.type==='image'&&!a.video&&a.bound&&Number.isInteger(m.size)&&m.size>0&&m.size<=12582912){
                   if(a.buf)return fail()
@@ -1071,41 +1372,43 @@ function deskV2(){
                     const frame=a.latest
                     a.latest=null
                     await displayFrame(frame,socket,()=>disconnect(a,'收到的画面无法解码。'),false)
-                    if(attempt===a){tries=0;describeTransfer()}
+                    if(attempt===a)describeTransfer()
                   }
                 }catch{fail()}finally{a.painting=false}
               }
             }
-            const sdp=await md.describe(pc,await pc.createOffer())
+            const sdp=await a.prepared.ready
+            if(attempt!==a)return
+            if(!sdp)return a.video?videoFailure():fail()
             if(a.video&&!md.videoSDP(sdp,'recvonly'))return videoFailure()
-            const offer=await md.seal(local.key,'pc',{type:'offer',sdp,challenge:a.challenge,owner:local.owner,video:a.video?'h264':undefined})
+            const offer=await md.seal(local.key,'pc',{type:'offer',sdp,challenge:a.challenge,owner:local.owner,fps:a.rate,video:a.video?'h264':undefined})
             if(attempt===a)ws.send(offer)
           }else if(a.challenge&&msg.challenge===a.challenge && msg.type==='busy'){
             a.busy=true
             disconnect(a,msg.active===false?'Mac 仍在建立上一次连接，请稍候。':'Mac 的连接仍被占用，请关闭其他 MyDesk 控制页，等待旧连接释放。')
           }
-          else if(a.video&&msg.challenge===a.challenge&&msg.type==='fallback')disconnect(a,'Mac 未能建立 H.264 视频轨道。')
+          else if(a.video&&msg.challenge===a.challenge&&msg.type==='fallback'){local.jpeg=true;disconnect(a,'Mac 未能建立 H.264 视频轨道，正在切换兼容模式。')}
           else if(a.challenge&&!a.answered&&msg.challenge===a.challenge&&msg.type==='answer'&&(a.video?md.videoSDP(msg.sdp,'sendonly'):md.validSDP(msg.sdp))){
             a.answered=true;deadline(20000)
             status.textContent='正在建立数据通道'
             try{await a.pc.setRemoteDescription({type:'answer',sdp:msg.sdp})}
-            catch{disconnect(a,'设备无法协商媒体格式。')}
+            catch{if(a.video)local.jpeg=true;disconnect(a,'设备无法协商媒体格式。')}
           }
         }catch{disconnect(a,'无法验证 Mac 身份或协商连接。请检查绑定信息。',false)}
       }
       if(mdBroker.validEndpoint(endpoint)){
         const join=async count=>{
           if(attempt!==a||a.pc)return
-          a.nonce=md.random(18)
+          const nonce=md.random(18);a.nonces.add(nonce)
           try{
-            const data=await md.seal(local.key,'pc',{type:'join',nonce:a.nonce})
+            const data=await md.seal(local.key,'pc',{type:'join',nonce})
             if(attempt!==a||a.pc)return
             ws.send(data)
-            if(count<3)a.joinTimer=setTimeout(()=>join(count+1),4000)
+            if(count<4)a.joinTimer=setTimeout(()=>join(count+1),[0,1200,2800,4000][count])
           }catch{fail()}
         }
         ws=a.ws=mdBroker.open(mqtt,{endpoint,room:local.room,password:local.password,role:'pc',
-          onReady(){if(attempt===a){status.textContent='等待 Mac 应答';deadline(14000);join(1)}},
+          onReady(){if(attempt===a){a.ready=performance.now();status.textContent='等待 Mac 应答';deadline(14000);join(1)}},
           onMessage:data=>message({data}),
           onClose(reason){
             if(a.bound||attempt!==a)return
@@ -1153,6 +1456,7 @@ function deskV2(){
         const next={...record,config:conf}
         await store('put',next,'device');record=next;code.value=''
       }else{
+        const started=performance.now()
         let secret,pass
         try{
           pass=await md.passwordKey(field.value,record.salt)
@@ -1174,11 +1478,12 @@ function deskV2(){
             if($('remember').checked)save=await md.seal(record.localKey,'mqtt-local',await md.seal(pass,scope,password))
           }
         }
-        session={room:record.config.signalRoom||room,key:await md.aes(secret),password,save,owner:md.random(24),jpeg:$('compat').checked}
-        tries=0;dial()
+        diagnostics.start(started)
+        session={attempts:0,room:record.config.signalRoom||room,key:await md.aes(secret),password,save,owner:md.random(24),jpeg:$('compat').checked}
+        tries=0;viewMode();dial()
       }
     }catch(err){say(err.message||'操作失败，请检查浏览器是否允许本地存储。')}
-    finally{field.value=mqttPass.value='';viewMode()}
+    finally{field.value=mqttPass.value='';if(!session)viewMode()}
   }
   $('changePass').onclick=async()=>{
     if(!record?.saved||session)return
@@ -1194,9 +1499,22 @@ function deskV2(){
     catch{$('deviceCode').select();$('copyDevice').textContent='请手动复制'}
   }
   $('end').onclick=$('cancel').onclick=()=>stop()
-  window.addEventListener('online',()=>{
-    if(session&&!attempt){clearTimeout(retryTimer);dial()}
-  })
+  function resume(){
+    if(!session||offline())return
+    if(!attempt){
+      if(session.waiting)dial()
+      return
+    }
+    const a=attempt
+    if(a.pc?.connectionState==='failed'||a.pc?.connectionState==='disconnected'){
+      return disconnect(a,'网络已切换，正在恢复直连。')
+    }
+    if(a.bound&&a.dc.readyState==='open'&&a.reconnect){
+      try{a.dc.send('probe')}catch{disconnect(a,'数据通道已关闭，正在恢复直连。')}
+    }
+  }
+  window.addEventListener('online',resume)
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume()})
   window.addEventListener('pagehide',()=>{if(session)stop()})
   $('start').disabled=true
   store('get','device').then(value=>{record=value;viewMode()}).catch(()=>say('此浏览器无法保存密钥，请使用普通窗口并允许本地存储。'))
@@ -1468,21 +1786,25 @@ else connect()
 function initShell(){
   const phone=document.documentElement.hasAttribute('data-phone')
   const settings=$('settings'),quality=$('quality'),home=$('homeQuality')
+  const rate=$('homeRate'),liveRate=$('liveRate')
   const name=$('deviceName'),badge=$('sessionBadge'),key='mydesk-ui-'+(phone?'phone':'pc')
   const device=()=>name.value.trim()||'MacBook Air'
   function save(){
-    try{localStorage.setItem(key,JSON.stringify({name:device(),quality:quality.value,swap:$('swap').checked,mode:$('homeMode').value}))}catch{}
+    try{localStorage.setItem(key,JSON.stringify({name:device(),rate:rate.value,quality:quality.value,swap:$('swap').checked,mode:$('homeMode').value}))}catch{}
   }
   let prefs={}
   try{prefs=JSON.parse(localStorage.getItem(key))||{}}catch{}
   name.value=typeof prefs.name==='string'?prefs.name.slice(0,36):'MacBook Air'
   for(const option of quality.options)home.add(new Option(option.text.replace('自动画质','自动'),option.value))
   if([...quality.options].some(o=>o.value===prefs.quality))quality.value=prefs.quality
+  if(['auto','30','60'].includes(prefs.rate))rate.value=prefs.rate
+  for(const option of rate.options)liveRate.add(new Option(option.text,option.value))
+  liveRate.value=rate.value
   home.value=quality.value
   $('homeMode').value=prefs.mode==='pointer'?'pointer':'touch'
   $('homeMode').onchange=save
   $('homeSwap').checked=$('swap').checked=prefs.swap!==false
-  for(const [a,b,prop] of [[quality,home,'value'],[$('swap'),$('homeSwap'),'checked']]){
+  for(const [a,b,prop] of [[rate,liveRate,'value'],[quality,home,'value'],[$('swap'),$('homeSwap'),'checked']]){
     a.addEventListener('change',()=>{b[prop]=a[prop];save()})
     b.addEventListener('change',()=>{a[prop]=b[prop];save()})
   }
@@ -1508,8 +1830,10 @@ function initShell(){
   handle.setAttribute('aria-label','移动或收起工具栏')
   tray.prepend(handle)
   const footer=document.querySelector('footer')
+  const diagnostics=$('showDiagnostics')
+  diagnostics.hidden=false
   if(phone){
-    $('extras').append(footer)
+    $('extras').append(diagnostics,footer)
     badge.onclick=()=>$('moreToggle').click()
   }else{
     const more=document.createElement('button')
@@ -1517,7 +1841,7 @@ function initShell(){
     more.innerHTML='<i class="ico dots"></i>'
     const extra=document.createElement('div')
     extra.id='extraTools';extra.hidden=true
-    extra.append($('focusKeys'),$('mapping'),$('zoom'),footer)
+    extra.append($('focusKeys'),$('mapping'),$('zoom'),diagnostics,footer)
     tools.append(extra)
     $('end').before(more)
     more.onclick=()=>{extra.hidden=!extra.hidden;more.setAttribute('aria-expanded',String(!extra.hidden));place()}
