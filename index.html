@@ -1,8 +1,8 @@
 <!doctype html>
 <html data-phone lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MyDesk 0.16.0 · 远程桌面</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; connect-src 'self' wss:; worker-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-ei5uIM9km4XIgbu1pO9VG+D4MiiD2O7LqKTe/OvI4tE='; base-uri 'none'; form-action 'none'">
+<title>MyDesk 0.17.0 · 远程桌面</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; connect-src 'self' wss:; worker-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-32px6EiXvsOrfDfN0ayOohQIvm/nqBjf1/0nngNv0AM='; base-uri 'none'; form-action 'none'">
 <style>:root {font:14px -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:#20283c;background:#f2f4f9}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -129,7 +129,7 @@ label{color:inherit;font-size:inherit;margin:0;white-space:normal;gap:8px}
 #settings small{display:block;color:var(--muted);margin-top:16px}
 #settings input[type=checkbox],#remember{width:18px;height:18px}
 body:not(.live)>footer,body:not(.live) #tools,.live .brand,.live #openSettings{display:none}
-body:not(.live):after{content:"MyDesk 0.16.0";font-size:13px;color:#425a60;padding:8px 3vw 2.7vh}
+body:not(.live):after{content:"MyDesk 0.17.0";font-size:13px;color:#425a60;padding:8px 3vw 2.7vh}
 @media(max-width:840px){
  #lobby{width:min(480px,98vw);grid-template-columns:1fr;gap:10px;padding:12px 20px}
  #hero{max-height:25dvh;object-fit:contain}
@@ -477,7 +477,7 @@ body.live:has(#keySheet[open]) #mobileTray{visibility:hidden}
   </div>
   <button id="lastDiagnostics" hidden>最近连接诊断</button>
   <button id="forget" hidden>删除本地绑定</button>
-  <small>MyDesk 0.16.0</small>
+  <small>MyDesk 0.17.0</small>
 </dialog>
 
 <button id="showDiagnostics" hidden>连接诊断</button>
@@ -492,7 +492,7 @@ body.live:has(#keySheet[open]) #mobileTray{visibility:hidden}
   <div class="clipHead"><strong id="diagnosticTitle">连接诊断</strong><button id="hideDiagnostics">关闭</button></div>
   <div id="videoActions" hidden><label>视频帧率<select id="liveRate" aria-label="调整视频帧率"></select></label><button id="refreshVideo">刷新画面</button></div>
   <pre id="diagnosticReport"></pre>
-  <p>静止时帧率会降低。输入回执不含应用处理和画面刷新时间。</p>
+  <p>静止时帧率会降低。输入回执不含画面刷新时间。新帧耗时估算从发出输入到显示提交后采集的新画面，无法确认应用已完成响应。</p>
   <button id="copyDiagnostics">复制诊断</button>
 </dialog>
 
@@ -843,7 +843,7 @@ function videoMonitor(pc,dc,onStats,onFailure,video,onRepair=()=>{},onFrame=()=>
   function frame(_time,metadata){
     if(Number.isFinite(metadata?.presentedFrames))composed=metadata.presentedFrames
     if(closed)return
-    onFrame(metadata?.rtpTimestamp)
+    onFrame(metadata?.rtpTimestamp,metadata?.expectedDisplayTime)
     const now=performance.now()
     streak=now-progress<200?streak+1:0
     moving=streak>=4
@@ -1200,7 +1200,7 @@ function deskClipboard(dc,options={}){
 const mdMotion=(()=>{
   const label='mydesk-motion-v1'
   const boundary=type=>type==='down'||type==='up'||type==='release'
-  function sender(dc,lane,active){
+  function sender(dc,lane,active,wheelEpoch=false){
     let epoch=0,number=0,pending,timer
     function clear(){
       clearTimeout(timer);pending=null
@@ -1210,7 +1210,7 @@ const mdMotion=(()=>{
       clear()
     }
     return {
-      close:clear,
+      close:clear,finish,
       send(event){
         if(boundary(event.type)){
           if(event.type==='up')finish()
@@ -1223,13 +1223,17 @@ const mdMotion=(()=>{
           if(lane.readyState==='open'){
             // A final reliable sample also covers loss of the last motion packet.
             pending=packet
-            timer=setTimeout(finish,65)
+            timer=setTimeout(finish,32)
             if(lane.bufferedAmount<1024){
               try{lane.send(packet)}catch{finish()}
             }
             return
           }
-        }else if(event.type==='wheel')finish()
+        }else if(event.type==='wheel'){
+          finish()
+          // Keep newer moves from overtaking the reliable scroll target.
+          if(wheelEpoch)event.epoch=++epoch
+        }
         dc.send(JSON.stringify(event))
       }
     }
@@ -1238,7 +1242,7 @@ const mdMotion=(()=>{
     let epoch=0,number=0
     return (msg,lossy)=>{
       if(lossy&&msg.type!=='move')return false
-      if(boundary(msg.type)&&Number.isSafeInteger(msg.epoch))epoch=msg.epoch
+      if((boundary(msg.type)||msg.type==='wheel')&&Number.isSafeInteger(msg.epoch))epoch=msg.epoch
       if(msg.type!=='move')return true
       if(!lossy&&msg.motion===undefined)return true
       if(msg.epoch!==epoch||!Number.isSafeInteger(msg.motion)||msg.motion<=number)return false
@@ -1303,12 +1307,59 @@ function deskPath(a){
     'ICE '+(a.pc?.iceConnectionState||'new'),'数据通道 '+(a.dc?.readyState||'connecting'),a.iceChecks].filter(Boolean).join(' / ')
 }
 
-function deskReceiptSummary(values){
+// Join the exact encoded frame with its client-side display estimate.
+// Control receipts, encoder marks and video can arrive in any order.
+function deskFrameTiming(changed,now=()=>performance.now()){
+  const pending=new Map(),frames=new Map(),samples=[]
+  let last=-Infinity
+  const valid=pts=>Number.isInteger(pts)&&pts>=0&&pts<=0xffffffff
+  function match(seq,p){
+    if(!p.posted||!frames.has(p.pts))return
+    pending.delete(seq)
+    const ms=frames.get(p.pts)-p.start
+    if(document.hidden||ms<0||ms>3000||now()-p.start>3000)return
+    samples.push(Math.round(ms))
+    if(samples.length>100)samples.shift()
+    changed()
+  }
+  return {
+    begin(seq,start){
+      if(document.hidden||start-last<250)return false
+      last=start
+      for(const [id,p] of pending)if(start-p.start>3000)pending.delete(id)
+      pending.set(seq,{start})
+      return true
+    },
+    posted(seq,ok){
+      const p=pending.get(seq)
+      if(!p)return
+      if(!ok){pending.delete(seq);return}
+      p.posted=true
+      match(seq,p)
+    },
+    mark(seq,pts){
+      const p=pending.get(seq)
+      if(!p||!valid(pts))return
+      p.pts=pts
+      match(seq,p)
+    },
+    frame(pts,at){
+      if(!valid(pts)||document.hidden||!pending.size)return
+      frames.set(pts,Number.isFinite(at)?at:now())
+      if(frames.size>180)frames.delete(frames.keys().next().value)
+      for(const [id,p] of pending)if(p.pts===pts)match(id,p)
+    },
+    reset(){pending.clear();frames.clear();last=-Infinity},
+    text(){return '输入发出 → 新帧呈现（估算）　'+(samples.length?
+      '最近 '+samples.at(-1)+' ms · '+deskReceiptSummary(samples,'采样'):'等待匹配画面')}
+  }
+}
+function deskReceiptSummary(values,label='回执'){
   if(!values?.length)return ''
   const sorted=[...values].sort((a,b)=>a-b)
   const mid=sorted.length>>1
   const median=(sorted[mid]+sorted[(sorted.length-1)>>1])/2
-  return '近 '+sorted.length+' 次回执　中位 '+median+' ms · P95 '+sorted[Math.ceil(sorted.length*.95)-1]+' ms'
+  return '近 '+sorted.length+' 次'+label+'　中位 '+median+' ms · P95 '+sorted[Math.ceil(sorted.length*.95)-1]+' ms'
 }
 
 // No raw MQTT errors, network addresses, key material or typed text enter this report.
@@ -1338,7 +1389,7 @@ function deskReport(a,summary){
     a.video&&[a.metrics?.buffer!=null?'接收缓冲 '+a.metrics.buffer+' ms':'',a.metrics?.decode!=null?'解码 '+a.metrics.decode+' ms':''].filter(Boolean).join(' · '),
     a.video&&'卡顿刷新　'+(summary.stalls||0)+' 次',
     a.window?.text(),
-    a.feedback,deskReceiptSummary(a.durations),
+    a.feedback,deskReceiptSummary(a.durations),a.frameTiming?.text(),
     a.late>0&&'输入回执超时　'+a.late+' 次（未重新发送）',
     summary.reason&&'最近异常　'+summary.reason
   ].filter(Boolean).join('\n')
@@ -1824,7 +1875,7 @@ function deskV2(){
     const a=attempt;attempt=null
     socket=null
     if(a){
-      clearTimeout(a.stableTimer);clearTimeout(a.timer);clearInterval(a.watchdog);clearInterval(a.checksTimer);clearTimeout(a.joinTimer);clearTimeout(a.interrupted)
+      clearTimeout(a.feedbackTimer);clearTimeout(a.stableTimer);clearTimeout(a.timer);clearInterval(a.watchdog);clearInterval(a.checksTimer);clearTimeout(a.joinTimer);clearTimeout(a.interrupted)
       a.cancelOffer?.();a.endStats?.()
       $('videoActions').hidden=true
       $('refreshVideo').onclick=$('liveRate').onchange=null
@@ -2157,7 +2208,7 @@ function deskV2(){
                   if(control&&msg.motion===true){
                     try{
                       a.lane=pc.createDataChannel(mdMotion.label,{ordered:false,maxRetransmits:0})
-                      a.motion=mdMotion.sender(dc,a.lane,()=>attempt===a)
+                      a.motion=mdMotion.sender(dc,a.lane,()=>attempt===a,msg.wheelEpoch===1)
                       a.lane.onopen=a.lane.onclose=()=>{if(attempt===a)diagnostics.update(a)}
                     }catch{/* Older browsers keep reliable pointer delivery. */}
                   }
@@ -2177,14 +2228,15 @@ function deskV2(){
                       }
                     }
                   }
-                  socket={readyState:1,get bufferedAmount(){return dc.bufferedAmount},send(text){
+                  socket={readyState:1,finishMove:()=>a.motion?.finish(),get bufferedAmount(){return dc.bufferedAmount},send(text){
                     if(dc.readyState!=='open'||attempt!==a)return
                     if(/^\{"type":"(down|key|keydown|text|wheel)"/.test(text)){
                       if(m.feedback){
-                        const seq=++a.seq
-                        text=JSON.stringify({...JSON.parse(text),seq})
+                        const seq=++a.seq,start=performance.now()
+                        const probe=a.frameTiming?.begin(seq,start)
+                        text=JSON.stringify({...JSON.parse(text),seq,probe:probe||undefined})
                         if(a.receipts.size>=128)a.receipts.delete(a.receipts.keys().next().value)
-                        a.receipts.set(seq,performance.now())
+                        a.receipts.set(seq,start)
                       }
                       if(!a.feedback){a.feedback='操作已发出';describeTransfer()}
                     }
@@ -2246,6 +2298,10 @@ function deskV2(){
                     setQuality(quality.value==='auto'?(a.video?'balanced':'smooth'):quality.value)
                   }
                   quality.onchange()
+                  if(control&&m.feedback&&a.dispatch&&msg.frameTiming===1&&
+                     (a.video&&screenVideo.requestVideoFrameCallback||a.avc&&(a.still||a.hevc))){
+                    a.frameTiming=deskFrameTiming(()=>{if(attempt===a)diagnostics.update(a)})
+                  }
                   if(control && m.feedback)dc.send(a.dispatch?'feedback:dispatch':'feedback')
                   if(control&&!mobile&&m.feedback&&a.dispatch&&typeof deskLockKeys==='function'){
                     a.lockKeys=deskLockKeys(event=>{
@@ -2269,6 +2325,12 @@ function deskV2(){
                         if(resize){deskCanvas.width=w;deskCanvas.height=h}
                         ctx.drawImage(frame,0,0,w,h)
                         a.still?.frame(pts)
+                        if(a.frameTiming){
+                          a.lastDraw=pts
+                          requestAnimationFrame(()=>{
+                            if(attempt===a&&a.lastDraw===pts)a.frameTiming.frame(pts)
+                          })
+                        }
                         monitor.received('frame')
                         const now=performance.now()
                         if(!live){
@@ -2325,7 +2387,7 @@ function deskV2(){
                       if(attempt!==a)return
                       if(reason==='stall')diagnostics.repair()
                       diagnostics.update(a)
-                    },pts=>a.still?.frame(pts),a.track)
+                    },(pts,at)=>{a.still?.frame(pts);a.frameTiming?.frame(pts,at)},a.track)
                     play()
                   }
                 }else if(m.type==='uhdFallback'&&a.bound&&quality.value==='uhd'){
@@ -2352,9 +2414,12 @@ function deskV2(){
                     if(Number.isSafeInteger(m.current))select.value=String(m.current)
                     select.hidden=select.options.length<=1
                   }
+                }else if(m.type==='inputFrame'&&a.bound&&control){
+                  a.frameTiming?.mark(m.seq,m.pts)
                 }else if(m.type==='received'&&a.bound&&control){
                   if(a.lockKeys?.receipt(m.seq,m.posted))return
                   const start=a.receipts.get(m.seq)
+                  a.frameTiming?.posted(m.seq,m.posted===true)
                   a.receipts.delete(m.seq)
                   if(start==null)return
                   const ms=Math.round(performance.now()-start)
@@ -2369,7 +2434,13 @@ function deskV2(){
                     if(a.durations.length>100)a.durations.shift()
                     a.feedback=(a.dispatch?'Mac 已提交输入 ':'通信回执 ')+ms+' ms'
                   }
-                  describeTransfer()
+                  // Account for every receipt immediately, but avoid rebuilding
+                  // diagnostics on every wheel tick or keyboard repeat.
+                  if(m.posted===false)describeTransfer()
+                  else a.feedbackTimer??=setTimeout(()=>{
+                    a.feedbackTimer=null
+                    describeTransfer()
+                  },80)
                 }else if(m.type==='image'&&!a.video&&!a.avc&&a.bound&&Number.isInteger(m.size)&&m.size>0&&m.size<=12582912){
                   if(a.buf)return fail()
                   a.started=performance.now()
@@ -2582,7 +2653,7 @@ function deskV2(){
     }
   }
   window.addEventListener('online',resume)
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume()})
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)attempt?.frameTiming?.reset();else resume()})
   window.addEventListener('beforeunload',e=>{
     if(session&&(live||document.body.classList.contains('reconnecting')||attempt?.files?.busy?.())){
       e.preventDefault();e.returnValue=''
@@ -2665,6 +2736,8 @@ function reset(message='',options={}){
   clearRemoteCursor()
   keyboard.blur()
   cancelMove()
+  lastPoint=dragOrigin=null
+  scrollX=scrollY=0
   previous=null
   if(!keep){
     document.body.classList.remove('live','reconnecting')
@@ -2789,25 +2862,43 @@ function point(e){
 img.oncontextmenu=e=>e.preventDefault()
 img.onauxclick=e=>e.preventDefault()
 const focused=()=>live && control && document.activeElement===keyboard
+// Send the first sample immediately. During a burst keep just the newest
+// position, independently of the video frame rate and display refresh.
+const motionPeriod=1000/120
+let lastMotion=-Infinity,lastPoint,dragOrigin,scrollX=0,scrollY=0
 function cancelMove(){
-  if(sentMove!==undefined)cancelAnimationFrame(sentMove)
+  if(sentMove!==undefined)clearTimeout(sentMove)
   sentMove=moving=undefined
+  lastMotion=-Infinity
+}
+function emitMove(pos){
+  lastPoint=pos
+  lastMotion=performance.now()
+  input({type:'move',...pos})
 }
 function flushMove(){
   sentMove=undefined
   if(!focused()||!moving)return
-  // Keep only the last position during congestion. Never queue clicks behind old moves.
-  if(!(socket?.bufferedAmount>4096)){
-    input(moving)
-    moving=undefined
+  const delay=motionPeriod-(performance.now()-lastMotion)
+  if(delay>0.01||socket?.bufferedAmount>4096){
+    sentMove=setTimeout(flushMove,Math.ceil(Math.max(1,delay, socket?.bufferedAmount>4096?motionPeriod:0)))
+    return
   }
-  sentMove=requestAnimationFrame(flushMove)
+  const pos=moving
+  moving=undefined
+  emitMove(pos)
+}
+function finishMove(pos){
+  const end=pos||moving
+  cancelMove()
+  if(end&&(!lastPoint||end.x!==lastPoint.x||end.y!==lastPoint.y))emitMove(end)
 }
 img.onpointerdown=e=>{
   if(!live || !control || !(inputV2?[0,1,2]:[0,2]).includes(e.button)) return
   e.preventDefault()
   cancelMove()
   const pos=point(e)
+  lastPoint=dragOrigin=pos
   keyboard.style.setProperty('--ime-x',pos.x*100+'%')
   keyboard.style.setProperty('--ime-y',pos.y*100+'%')
   keyboard.focus({preventScroll:true})
@@ -2820,18 +2911,24 @@ img.onpointerdown=e=>{
   input({type:'down',button:e.button,clicks,...pos})
 }
 img.onpointerup=e=>{
-  cancelMove()
-  if(!focused())return
+  if(!focused()){cancelMove();return}
   const allowed=inputV2?[0,1,2]:[0,2]
   if(heldButton!==null){
     const mask=heldButton===0?1:heldButton===2?2:4
     const released=e.button===heldButton||(typeof e.buttons==='number'&&(e.buttons&mask)===0)
     if(released){
-      const button=heldButton
-      heldButton=null
-      input({type:'up',button,clicks,...point(e)})
+      const button=heldButton,pos=point(e)
+      // Preserve a pending excursion even if the hand returned to its origin.
+      if(moving)finishMove()
+      if(lastPoint!==dragOrigin)socket?.finishMove?.()
+      if(dragOrigin&&(pos.x!==dragOrigin.x||pos.y!==dragOrigin.y||lastPoint!==dragOrigin))finishMove(pos)
+      else cancelMove()
+      heldButton=dragOrigin=null
+      lastPoint=pos
+      input({type:'up',button,clicks,...pos})
     }
   }else if(allowed.includes(e.button)){
+    cancelMove()
     input({type:'up',button:e.button,clicks,...point(e)})
   }
 }
@@ -2839,16 +2936,27 @@ img.onpointercancel=()=>{heldButton=null;cancelMove();input({type:'release'})}
 img.onlostpointercapture=()=>{if(heldButton!==null){heldButton=null;cancelMove();input({type:'release'})}}
 img.onpointermove=e=>{
   if(!focused()) return
-  moving={type:'move',...point(e)}
+  const pos=point(e)
+  const prev=moving||lastPoint
+  if(prev&&pos.x===prev.x&&pos.y===prev.y)return
+  moving=pos
   if(sentMove===undefined)flushMove()
+}
+// Browsers may coalesce pointermove to the display rate. Raw events can
+// supply more samples, while the shared sender still bounds the wire rate.
+if('onpointerrawupdate' in img&&!document.documentElement?.hasAttribute('data-phone')){
+  img.onpointerrawupdate=e=>{if(e.pointerType==='mouse')img.onpointermove?.(e)}
 }
 img.addEventListener('wheel',e=>{
   if(document.activeElement!==keyboard || !control) return
   e.preventDefault()
   const scale=e.deltaMode?30:1
-  const delta=Math.round(Math.max(-1000,Math.min(1000,(e.deltaY||0)*scale)))
-  const deltaX=inputV2?Math.round(Math.max(-1000,Math.min(1000,(e.deltaX||0)*scale))):0
+  scrollY=Math.max(-1000,Math.min(1000,scrollY+(e.deltaY||0)*scale))
+  scrollX=inputV2?Math.max(-1000,Math.min(1000,scrollX+(e.deltaX||0)*scale)):0
+  const delta=Math.trunc(scrollY),deltaX=Math.trunc(scrollX)
+  scrollY-=delta;scrollX-=deltaX
   if(!delta&&!deltaX)return
+  finishMove(Number.isFinite(e.clientX)&&Number.isFinite(e.clientY)?point(e):null)
   input(deltaX?{type:'wheel',delta,deltaX}:{type:'wheel',delta})
 },{passive:false})
 const focusKeys=$('focusKeys')
@@ -2880,6 +2988,7 @@ keyboard.onfocus=()=>{
 }
 let composing=false, pendingKey
 keyboard.onblur=()=>{
+  lastPoint=dragOrigin=null;scrollX=scrollY=0
   cancelMove()
   composing=false
   pendingKey=null
@@ -2949,6 +3058,17 @@ keyboard.addEventListener('compositionstart',()=>{
   pendingKey=null
   composing=true
   keyboard.classList.add('composing')
+})
+// Cancellable, unambiguous physical input can be dispatched before the
+// hidden editor mutates. Leave IME, autocorrection and paste to the IME path.
+keyboard.addEventListener('beforeinput',e=>{
+  const key=pendingKey
+  if(!inputV2||!key||key.released||!focused()||composing||e.isComposing||e.defaultPrevented||
+     !e.cancelable||e.inputType!=='insertText'||e.data!==key.value||keyboard.value)return
+  e.preventDefault()
+  pendingKey=null
+  heldKeys.add(key.code)
+  input({type:'keydown',code:key.code,...key.flags})
 })
 keyboard.oninput=e=>{
   const key=pendingKey
@@ -3301,6 +3421,13 @@ function phonePoint(p,r){
   const x=(p.x-r.left)/r.width,y=(p.y-r.top)/r.height
   return x<0||x>1||y<0||y>1?null:{x,y}
 }
+// Velocity in CSS pixels per millisecond keeps precision consistent across
+// different touch sampling rates. Slow strokes allow subpixel adjustment.
+function phoneGain(dx,dy,ms){
+  const v=Math.hypot(dx,dy)/Math.max(4,Math.min(64,ms||16))
+  const t=Math.min(1,Math.max(0,(v-.06)/1.1))
+  return .38+1.37*t*t*(3-2*t)
+}
 function initPhone(){
   const keyPanel=$('typing'),box=$('mobileText'),extras=$('extras'),dragButton=$('dragToggle')
   const dot=document.createElement('span')
@@ -3328,10 +3455,10 @@ function initPhone(){
     cursor.style.left=(r.left-s.left+position.x*r.width-2)+'px'
     cursor.style.top=(r.top-s.top+position.y*r.height-2)+'px'
   }
-  function moveCursor(dx,dy){
+  function moveCursor(dx,dy,elapsed){
     const r=view.getBoundingClientRect(),s=stage.getBoundingClientRect()
     if(!r.width||!r.height)return
-    const speed=Math.min(1.65,.55+Math.hypot(dx,dy)/18)
+    const speed=phoneGain(dx,dy,elapsed)
     position.x=Math.min(1,Math.max(0,position.x+dx*speed/r.width))
     position.y=Math.min(1,Math.max(0,position.y+dy*speed/r.height))
     const x=r.left+position.x*r.width,y=r.top+position.y*r.height
@@ -3386,7 +3513,7 @@ function initPhone(){
       return
     }
     const start=xy(t[0]),pos=remote(start)
-    const g=gesture={start,last:start,held:drag&&!!pos&&control}
+    const g=gesture={start,last:start,at:e.timeStamp,held:drag&&!!pos&&control}
     if(g.held){
       input({type:'down',button:0,...pos});previousTap=null;marker(start)
     }else if(pos&&control){
@@ -3414,17 +3541,20 @@ function initPhone(){
       }
       if(g.mode==='scale'&&g.gap>0&&gap>0)zoom(scale*gap/g.gap,mid)
       if(g.mode==='scroll'){
-        const dy=Math.round((g.mid.y-mid.y)*2)
-        const dx=inputV2?Math.round((g.mid.x-mid.x)*2):0
+        const y=(g.mid.y-mid.y)*2+(g.restY||0)
+        const x=inputV2?(g.mid.x-mid.x)*2+(g.restX||0):0
+        const dy=Math.trunc(y),dx=Math.trunc(x)
+        g.restY=y-dy;g.restX=x-dx
         if(dy||dx)input(dx?{type:'wheel',delta:clamp(dy,1000),deltaX:clamp(dx,1000)}:{type:'wheel',delta:clamp(dy,1000)})
       }
       g.gap=gap;g.mid=mid;return
     }
     if(g.long||t.length!==1)return
     const p=xy(t[0])
-    if(!g.moved&&distance(g.start,p)<6)return
+    if(!g.held&&!g.moved&&distance(g.start,p)<(pointer?3:6))return
     clearTimeout(g.timer);g.moved=true;previousTap=null
-    if(pointer)moveCursor(p.x-g.last.x,p.y-g.last.y)
+    if(pointer)moveCursor(p.x-g.last.x,p.y-g.last.y,e.timeStamp-g.at)
+    g.at=e.timeStamp
     if(!pointer&&!g.held&&scale>1){
       tx+=p.x-g.last.x;ty+=p.y-g.last.y;transform()
     }else{
@@ -3441,8 +3571,15 @@ function initPhone(){
     clearTimeout(g.timer)
     if(!g.two){
       const p=xy(e.changedTouches[0])
+      const travel=p.x!==g.last.x||p.y!==g.last.y
+      // A short swipe can start and end between consecutive touchmove events.
+      if(!g.long&&distance(g.start,p)>=8)g.moved=true
+      if(g.held&&travel)socket?.finishMove?.()
+      if(pointer&&travel&&(g.moved||g.held))moveCursor(p.x-g.last.x,p.y-g.last.y,e.timeStamp-g.at)
+      const pos=remote(p)||remote(g.last)||remote(g.start)
+      if(pos&&(g.held||g.moved&&(pointer||scale===1)))input({type:'move',...pos})
       if(g.held){
-        input({type:'up',button:0,...(remote(p)||remote(g.start))})
+        input({type:'up',button:0,...pos})
         g.held=false
       }else if(!g.moved&&!g.long&&distance(g.start,p)<8)clickAt(p,0)
     }
